@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Monopoly vs IA - Edición Premium</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+      background: linear-gradient(135deg, #0c1445, #1a237e, #0c1445);
+      color: white;
+      min-height: 100vh;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+    
+    .container {
+      max-width: 1400px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      padding: 10px;
+    }
+    
+    header {
+      text-align: center;
+      padding: 15px;
+      background: rgba(0, 0, 0, 0.7);
+      border-radius: 15px;
+      margin-bottom: 10px;
+      border: 3px solid #FFD700;
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+    }
+    
+    h1 {
+      font-size: 2.8rem;
+      margin-bottom: 10px;
+      text-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+      background: linear-gradient(to right, #FFD700, #FFFFFF, #FFD700);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 2px;
+    }
+    
+    .subtitle {
+      font-size: 1.2rem;
+      opacity: 0.9;
+    }
+    
+    .game-area {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .board-section {
+      flex: 1;
+      min-width: 500px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    .info-section {
+      flex: 1;
+      min-width: 300px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    
+    .player-panel {
+      background: rgba(0, 0, 0, 0.85);
+      border-radius: 15px;
+      padding: 20px;
+      border: 2px solid;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+    }
+    
+    .player-panel.human {
+      border-color: #4CAF50;
+    }
+    
+    .player-panel.ai {
+      border-color: #f44336;
+    }
+    
+    .player-title {
+      font-size: 1.6rem;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .player-title.human i {
+      color: #4CAF50;
+    }
+    
+    .player-title.ai i {
+      color: #f44336;
+    }
+    
+    .money-display {
+      font-size: 2.2rem;
+      font-weight: bold;
+      margin: 15px 0;
+      text-align: center;
+      background: linear-gradient(to right, #FFD700, #FFFFFF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+    
+    .properties-title {
+      font-size: 1.3rem;
+      margin: 15px 0 10px;
+      color: #FFD700;
+    }
+    
+    .properties-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 8px;
+      max-height: 200px;
+      overflow-y: auto;
+      padding: 5px;
+    }
+    
+    .property-card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      font-size: 0.9rem;
+      border-left: 4px solid;
+    }
+    
+    .property-card.brown { border-left-color: #8B4513; }
+    .property-card.lightblue { border-left-color: #87CEFA; }
+    .property-card.pink { border-left-color: #FF69B4; }
+    .property-card.orange { border-left-color: #FFA500; }
+    .property-card.red { border-left-color: #FF0000; }
+    .property-card.yellow { border-left-color: #FFFF00; }
+    .property-card.green { border-left-color: #008000; }
+    .property-card.blue { border-left-color: #0000FF; }
+    .property-card.railroad { border-left-color: #000; }
+    .property-card.utility { border-left-color: #808080; }
+    
+    .board-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1/1;
+      max-width: 650px;
+      margin: 20px 0;
+    }
+    
+    .board {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #0d5e20;
+      border: 12px solid #8B4513;
+      border-radius: 5%;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+    }
+    
+    .center-logo {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40%;
+      height: 40%;
+      background: #0a4a18;
+      border: 8px solid #8B4513;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #FFD700;
+      text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+    }
+    
+    .square {
+      position: absolute;
+      background: white;
+      color: #000;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      font-size: 0.75rem;
+      border: 1px solid #333;
+      z-index: 2;
+    }
+    
+    /* Esquinas */
+    .corner {
+      width: 18%;
+      height: 18%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 5px;
+      font-weight: bold;
+    }
+    
+    .go {
+      top: 0;
+      left: 0;
+      background: linear-gradient(135deg, #4CAF50, #2E7D32);
+      color: white;
+    }
+    
+    .jail {
+      bottom: 0;
+      left: 0;
+      background: linear-gradient(135deg, #FF4500, #B22222);
+      color: white;
+    }
+    
+    .free-parking {
+      top: 0;
+      right: 0;
+      background: linear-gradient(135deg, #32CD32, #228B22);
+      color: white;
+    }
+    
+    .go-to-jail {
+      bottom: 0;
+      right: 0;
+      background: linear-gradient(135deg, #8B0000, #650000);
+      color: white;
+    }
+    
+    /* Laterales */
+    .side-square {
+      width: 10.5%;
+      height: 10.5%;
+      padding: 3px;
+    }
+    
+    /* Colores de propiedades */
+    .brown { background: #D9B473; }
+    .lightblue { background: #B0E0E6; }
+    .pink { background: #FFB6C1; }
+    .orange { background: #FFA500; }
+    .red { background: #FF6347; }
+    .yellow { background: #FFFF99; }
+    .green { background: #90EE90; }
+    .blue { background: #87CEFA; }
+    .railroad { background: #D3D3D3; }
+    .utility { background: #D3D3D3; }
+    .tax { background: #FF6347; color: white; }
+    .chance, .community { background: #9370DB; color: white; }
+    
+    .price-tag {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      font-size: 0.6rem;
+      padding: 1px 3px;
+      border-radius: 3px;
+    }
+    
+    .token {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: bold;
+      font-size: 12px;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
+      transition: all 0.5s ease;
+    }
+    
+    .token.human {
+      background: #4CAF50;
+      border: 2px solid #2E7D32;
+    }
+    
+    .token.ai {
+      background: #f44336;
+      border: 2px solid #B71C1C;
+    }
+    
+    .controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.85);
+      border-radius: 15px;
+      width: 100%;
+      max-width: 650px;
+      border: 2px solid #FFD700;
+    }
+    
+    .dice-container {
+      display: flex;
+      gap: 30px;
+      margin: 15px 0;
+    }
+    
+    .die {
+      width: 80px;
+      height: 80px;
+      background: white;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #333;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .die::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.8), rgba(200,200,200,0.8));
+      z-index: -1;
+    }
+    
+    .btn {
+      padding: 14px 30px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+      min-width: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(to right, #4CAF50, #2E7D32);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+    }
+    
+    .btn-secondary {
+      background: linear-gradient(to right, #2196F3, #0D47A1);
+      color: white;
+    }
+    
+    .btn-secondary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+    }
+    
+    .btn-danger {
+      background: linear-gradient(to right, #f44336, #B71C1C);
+      color: white;
+    }
+    
+    .btn-danger:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+    }
+    
+    .message-log {
+      background: rgba(0, 0, 0, 0.85);
+      border-radius: 15px;
+      padding: 20px;
+      min-height: 120px;
+      max-height: 220px;
+      overflow-y: auto;
+      font-size: 1.15rem;
+      width: 100%;
+      max-width: 650px;
+      border: 2px solid #2196F3;
+    }
+    
+    .message {
+      margin: 10px 0;
+      padding: 8px;
+      border-radius: 8px;
+      animation: fadeIn 0.5s;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .message.human {
+      background: rgba(76, 175, 80, 0.2);
+      border-left: 4px solid #4CAF50;
+    }
+    
+    .message.ai {
+      background: rgba(244, 67, 54, 0.2);
+      border-left: 4px solid #f44336;
+    }
+    
+    .message.system {
+      background: rgba(33, 150, 243, 0.2);
+      border-left: 4px solid #2196F3;
+      font-style: italic;
+    }
+    
+    .decision-buttons {
+      display: flex;
+      gap: 15px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .hidden {
+      display: none;
+    }
+    
+    .jail-indicator {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 15px;
+      height: 15px;
+      background: #FF4500;
+      border-radius: 50%;
+      display: none;
+    }
+    
+    .jail-indicator.active {
+      display: block;
+    }
+    
+    @media (max-width: 1200px) {
+      .game-area {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .board-section, .info-section {
+        min-width: 100%;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .square {
+        font-size: 0.6rem;
+      }
+      
+      .corner {
+        font-size: 0.8rem;
+      }
+      
+      .btn {
+        padding: 16px;
+        font-size: 1.3rem;
+        min-width: 160px;
+      }
+      
+      .die {
+        width: 65px;
+        height: 65px;
+        font-size: 2rem;
+      }
+      
+      h1 {
+        font-size: 2.2rem;
+      }
+      
+      .money-display {
+        font-size: 1.8rem;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .square {
+        font-size: 0.5rem;
+      }
+      
+      .corner {
+        font-size: 0.7rem;
+      }
+      
+      .btn {
+        padding: 18px;
+        font-size: 1.4rem;
+        min-width: 140px;
+      }
+      
+      .die {
+        width: 55px;
+        height: 55px;
+        font-size: 1.7rem;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      .money-display {
+        font-size: 1.5rem;
+      }
+      
+      .properties-grid {
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1><i class="fas fa-dice"></i> MONOPOLY vs IA</h1>
+      <p class="subtitle">¡Compra propiedades, construye casas y arruina a tu oponente!</p>
+    </header>
+    
+    <div class="game-area">
+      <div class="board-section">
+        <div class="board-container">
+          <div class="board" id="board">
+            <div class="center-logo">MONOPOLY</div>
+          </div>
+          <div class="token human" id="human-token">H</div>
+          <div class="token ai" id="ai-token">IA</div>
+          <div class="jail-indicator" id="human-jail"></div>
+          <div class="jail-indicator" id="ai-jail"></div>
+        </div>
+      </div>
+      
+      <div class="info-section">
+        <div class="player-panel human">
+          <h2 class="player-title human"><i class="fas fa-user"></i> Jugador Humano</h2>
+          <div class="money-display">$<span id="human-money">1500</span></div>
+          <h3 class="properties-title">Tus Propiedades:</h3>
+          <div class="properties-grid" id="human-properties"></div>
+        </div>
+        
+        <div class="player-panel ai">
+          <h2 class="player-title ai"><i class="fas fa-robot"></i> Jugador IA</h2>
+          <div class="money-display">$<span id="ai-money">1500</span></div>
+          <h3 class="properties-title">Propiedades de IA:</h3>
+          <div class="properties-grid" id="ai-properties"></div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="controls">
+      <div class="dice-container">
+        <div class="die" id="die1">?</div>
+        <div class="die" id="die2">?</div>
+      </div>
+      
+      <button id="roll-btn" class="btn btn-primary">
+        <i class="fas fa-dice"></i> Tirar Dados
+      </button>
+      
+      <div class="decision-buttons hidden" id="decision-buttons">
+        <button id="buy-btn" class="btn btn-secondary">
+          <i class="fas fa-shopping-cart"></i> Comprar Propiedad
+        </button>
+        <button id="pass-btn" class="btn btn-danger">
+          <i class="fas fa-times"></i> No Comprar
+        </button>
+      </div>
+    </div>
+    
+    <div class="message-log" id="message-log">
+      <div class="message system">¡Bienvenido a Monopoly! Tira los dados para comenzar tu aventura inmobiliaria.</div>
+    </div>
+  </div>
+
+  <script>
+    // Modelo de datos mejorado
+    const squares = [
+      { id: 0, name: "SALIDA", type: "go", price: null, rent: null, owner: null, color: "go" },
+      { id: 1, name: "MEDITERRÁNEO", type: "property", price: 60, rent: 2, owner: null, color: "brown" },
+      { id: 2, name: "CAJA DE COMUNIDAD", type: "community", price: null, rent: null, owner: null, color: "community" },
+      { id: 3, name: "BÁLTICO", type: "property", price: 60, rent: 4, owner: null, color: "brown" },
+      { id: 4, name: "IMPUESTO DE LUJO", type: "tax", price: null, rent: 200, owner: null, color: "tax" },
+      { id: 5, name: "FERROCARRIL", type: "railroad", price: 200, rent: 25, owner: null, color: "railroad" },
+      { id: 6, name: "ORIENTAL", type: "property", price: 100, rent: 6, owner: null, color: "lightblue" },
+      { id: 7, name: "SUERTE", type: "chance", price: null, rent: null, owner: null, color: "chance" },
+      { id: 8, name: "VERMONT", type: "property", price: 100, rent: 6, owner: null, color: "lightblue" },
+      { id: 9, name: "CONNECTICUT", type: "property", price: 120, rent: 8, owner: null, color: "lightblue" },
+      { id: 10, name: "CÁRCEL", type: "jail", price: null, rent: null, owner: null, color: "jail" },
+      { id: 11, name: "SAN CARLOS", type: "property", price: 140, rent: 10, owner: null, color: "pink" },
+      { id: 12, name: "COMPAÑÍA ELÉCTRICA", type: "utility", price: 150, rent: null, owner: null, color: "utility" },
+      { id: 13, name: "ESTADOS", type: "property", price: 140, rent: 10, owner: null, color: "pink" },
+      { id: 14, name: "VIRGINIA", type: "property", price: 160, rent: 12, owner: null, color: "pink" },
+      { id: 15, name: "FERROCARRIL", type: "railroad", price: 200, rent: 25, owner: null, color: "railroad" },
+      { id: 16, name: "ST. JAMES", type: "property", price: 180, rent: 14, owner: null, color: "orange" },
+      { id: 17, name: "CAJA DE COMUNIDAD", type: "community", price: null, rent: null, owner: null, color: "community" },
+      { id: 18, name: "TENNESSEE", type: "property", price: 180, rent: 14, owner: null, color: "orange" },
+      { id: 19, name: "NUEVA YORK", type: "property", price: 200, rent: 16, owner: null, color: "orange" },
+      { id: 20, name: "PARKING GRATIS", type: "free-parking", price: null, rent: null, owner: null, color: "free-parking" },
+      { id: 21, name: "KENTUCKY", type: "property", price: 220, rent: 18, owner: null, color: "red" },
+      { id: 22, name: "SUERTE", type: "chance", price: null, rent: null, owner: null, color: "chance" },
+      { id: 23, name: "INDIANA", type: "property", price: 220, rent: 18, owner: null, color: "red" },
+      { id: 24, name: "ILLINOIS", type: "property", price: 240, rent: 20, owner: null, color: "red" },
+      { id: 25, name: "FERROCARRIL", type: "railroad", price: 200, rent: 25, owner: null, color: "railroad" },
+      { id: 26, name: "ATLÁNTICO", type: "property", price: 260, rent: 22, owner: null, color: "yellow" },
+      { id: 27, name: "VENTNOR", type: "property", price: 260, rent: 22, owner: null, color: "yellow" },
+      { id: 28, name: "COMPAÑÍA DE AGUA", type: "utility", price: 150, rent: null, owner: null, color: "utility" },
+      { id: 29, name: "MARVIN", type: "property", price: 280, rent: 24, owner: null, color: "yellow" },
+      { id: 30, name: "IR A CÁRCEL", type: "go-to-jail", price: null, rent: null, owner: null, color: "go-to-jail" },
+      { id: 31, name: "PACÍFICO", type: "property", price: 300, rent: 26, owner: null, color: "green" },
+      { id: 32, name: "CAROLINA", type: "property", price: 300, rent: 26, owner: null, color: "green" },
+      { id: 33, name: "CAJA DE COMUNIDAD", type: "community", price: null, rent: null, owner: null, color: "community" },
+      { id: 34, name: "PENNSYLVANIA", type: "property", price: 320, rent: 28, owner: null, color: "green" },
+      { id: 35, name: "FERROCARRIL", type: "railroad", price: 200, rent: 25, owner: null, color: "railroad" },
+      { id: 36, name: "SUERTE", type: "chance", price: null, rent: null, owner: null, color: "chance" },
+      { id: 37, name: "PARK", type: "property", price: 350, rent: 35, owner: null, color: "blue" },
+      { id: 38, name: "IMPUESTO SOBRE LA RENTA", type: "tax", price: null, rent: 100, owner: null, color: "tax" },
+      { id: 39, name: "BROADWALK", type: "property", price: 400, rent: 50, owner: null, color: "blue" }
+    ];
+    
+    const players = {
+      human: {
+        id: "human",
+        money: 1500,
+        position: 0,
+        properties: [],
+        inJail: false,
+        turnsInJail: 0
+      },
+      ai: {
+        id: "ai",
+        money: 1500,
+        position: 0,
+        properties: [],
+        inJail: false,
+        turnsInJail: 0
+      }
+    };
+    
+    let currentPlayer = "human";
+    let gameActive = true;
+    let dice1 = 0;
+    let dice2 = 0;
+    
+    // Elementos del DOM
+    const board = document.getElementById('board');
+    const humanToken = document.getElementById('human-token');
+    const aiToken = document.getElementById('ai-token');
+    const humanJail = document.getElementById('human-jail');
+    const aiJail = document.getElementById('ai-jail');
+    const rollBtn = document.getElementById('roll-btn');
+    const die1 = document.getElementById('die1');
+    const die2 = document.getElementById('die2');
+    const decisionButtons = document.getElementById('decision-buttons');
+    const buyBtn = document.getElementById('buy-btn');
+    const passBtn = document.getElementById('pass-btn');
+    const messageLog = document.getElementById('message-log');
+    const humanMoney = document.getElementById('human-money');
+    const aiMoney = document.getElementById('ai-money');
+    const humanProperties = document.getElementById('human-properties');
+    const aiProperties = document.getElementById('ai-properties');
+    
+    // Inicializar el tablero con diseño realista
+    function initBoard() {
+      // Crear esquinas
+      const corners = [
+        { id: 0, className: "go", top: 0, left: 0 },
+        { id: 10, className: "jail", bottom: 0, left: 0 },
+        { id: 20, className: "free-parking", top: 0, right: 0 },
+        { id: 30, className: "go-to-jail", bottom: 0, right: 0 }
+      ];
+      
+      corners.forEach(corner => {
+        const square = squares.find(s => s.id === corner.id);
+        const cornerEl = document.createElement('div');
+        cornerEl.className = `square corner ${corner.className}`;
+        cornerEl.innerHTML = `<div>${square.name}</div>`;
+        if (corner.top !== undefined) cornerEl.style.top = corner.top;
+        if (corner.bottom !== undefined) cornerEl.style.bottom = corner.bottom;
+        if (corner.left !== undefined) cornerEl.style.left = corner.left;
+        if (corner.right !== undefined) cornerEl.style.right = corner.right;
+        board.appendChild(cornerEl);
+      });
+      
+      // Crear laterales
+      const sides = [
+        // Arriba (derecha a izquierda)
+        { start: 1, end: 9, top: 0, right: "18%" },
+        // Derecha (arriba a abajo)
+        { start: 11, end: 19, right: 0, top: "18%" },
+        // Abajo (izquierda a derecha)
+        { start: 39, end: 31, bottom: 0, left: "18%" },
+        // Izquierda (abajo a arriba)
+        { start: 29, end: 21, left: 0, bottom: "18%" }
+      ];
+      
+      sides.forEach((side, sideIndex) => {
+        const direction = sideIndex === 2 || sideIndex === 3 ? -1 : 1;
+        const step = sideIndex === 2 ? -1 : 1;
+        
+        for (let i = side.start; direction > 0 ? i <= side.end : i >= side.end; i += step) {
+          const square = squares.find(s => s.id === i);
+          const squareEl = document.createElement('div');
+          squareEl.className = `square side-square ${square.color}`;
+          squareEl.innerHTML = `
+            <div class="square-name">${square.name}</div>
+            ${square.price ? `<div class="price-tag">$${square.price}</div>` : ''}
+          `;
+          
+          // Posicionar según el lado
+          if (sideIndex === 0) { // Arriba
+            const pos = (i - 1) * 10.5;
+            squareEl.style.top = side.top;
+            squareEl.style.right = `calc(${side.right} + ${pos}%)`;
+          } else if (sideIndex === 1) { // Derecha
+            const pos = (i - 11) * 10.5;
+            squareEl.style.right = side.right;
+            squareEl.style.top = `calc(${side.top} + ${pos}%)`;
+          } else if (sideIndex === 2) { // Abajo
+            const pos = (39 - i) * 10.5;
+            squareEl.style.bottom = side.bottom;
+            squareEl.style.left = `calc(${side.left} + ${pos}%)`;
+          } else { // Izquierda
+            const pos = (29 - i) * 10.5;
+            squareEl.style.left = side.left;
+            squareEl.style.bottom = `calc(${side.bottom} + ${pos}%)`;
+          }
+          
+          board.appendChild(squareEl);
+        }
+      });
+      
+      updateTokens();
+      updatePlayerInfo();
+    }
+    
+    // Actualizar posición de las fichas
+    function updateTokens() {
+      // Posiciones predefinidas para cada casilla
+      const positions = [
+        // Esquinas
+        { x: "10%", y: "10%" },    // 0 - Salida
+        { x: "80%", y: "10%" },    // 10 - Cárcel
+        { x: "10%", y: "80%" },    // 20 - Parking
+        { x: "80%", y: "80%" },    // 30 - Ir a Cárcel
+        
+        // Arriba (1-9)
+        { x: "70%", y: "5%" },     // 1
+        { x: "60%", y: "5%" },     // 2
+        { x: "50%", y: "5%" },     // 3
+        { x: "40%", y: "5%" },     // 4
+        { x: "30%", y: "5%" },     // 5
+        { x: "20%", y: "5%" },     // 6
+        { x: "15%", y: "15%" },    // 7
+        { x: "15%", y: "25%" },    // 8
+        { x: "15%", y: "35%" },    // 9
+        
+        // Derecha (11-19)
+        { x: "85%", y: "15%" },    // 11
+        { x: "85%", y: "25%" },    // 12
+        { x: "85%", y: "35%" },    // 13
+        { x: "85%", y: "45%" },    // 14
+        { x: "85%", y: "55%" },    // 15
+        { x: "85%", y: "65%" },    // 16
+        { x: "85%", y: "75%" },    // 17
+        { x: "85%", y: "85%" },    // 18
+        { x: "85%", y: "95%" },    // 19
+        
+        // Abajo (39-31)
+        { x: "20%", y: "95%" },    // 39
+        { x: "30%", y: "95%" },    // 38
+        { x: "40%", y: "95%" },    // 37
+        { x: "50%", y: "95%" },    // 36
+        { x: "60%", y: "95%" },    // 35
+        { x: "70%", y: "95%" },    // 34
+        { x: "85%", y: "85%" },    // 33
+        { x: "85%", y: "75%" },    // 32
+        { x: "85%", y: "65%" },    // 31
+        
+        // Izquierda (29-21)
+        { x: "15%", y: "85%" },    // 29
+        { x: "15%", y: "75%" },    // 28
+        { x: "15%", y: "65%" },    // 27
+        { x: "15%", y: "55%" },    // 26
+        { x: "15%", y: "45%" },    // 25
+        { x: "15%", y: "35%" },    // 24
+        { x: "15%", y: "25%" },    // 23
+        { x: "15%", y: "15%" },    // 22
+        { x: "15%", y: "5%" }      // 21
+      ];
+      
+      const humanPos = positions[players.human.position];
+      humanToken.style.left = humanPos.x;
+      humanToken.style.top = humanPos.y;
+      
+      const aiPos = positions[players.ai.position];
+      aiToken.style.left = aiPos.x;
+      aiToken.style.top = aiPos.y;
+      
+      // Actualizar indicadores de cárcel
+      humanJail.style.left = humanPos.x;
+      humanJail.style.top = humanPos.y;
+      humanJail.classList.toggle('active', players.human.inJail);
+      
+      aiJail.style.left = aiPos.x;
+      aiJail.style.top = aiPos.y;
+      aiJail.classList.toggle('active', players.ai.inJail);
+    }
+    
+    // Actualizar información de los jugadores
+    function updatePlayerInfo() {
+      humanMoney.textContent = players.human.money.toLocaleString();
+      aiMoney.textContent = players.ai.money.toLocaleString();
+      
+      // Actualizar propiedades del humano
+      humanProperties.innerHTML = '';
+      players.human.properties.forEach(propId => {
+        const prop = squares.find(s => s.id === propId);
+        const propEl = document.createElement('div');
+        propEl.className = `property-card ${prop.color}`;
+        propEl.innerHTML = `
+          <div class="prop-name">${prop.name}</div>
+          <div class="prop-price">$${prop.price}</div>
+        `;
+        humanProperties.appendChild(propEl);
+      });
+      
+      // Actualizar propiedades de la IA
+      aiProperties.innerHTML = '';
+      players.ai.properties.forEach(propId => {
+        const prop = squares.find(s => s.id === propId);
+        const propEl = document.createElement('div');
+        propEl.className = `property-card ${prop.color}`;
+        propEl.innerHTML = `
+          <div class="prop-name">${prop.name}</div>
+          <div class="prop-price">$${prop.price}</div>
+        `;
+        aiProperties.appendChild(propEl);
+      });
+    }
+    
+    // Agregar mensaje al log
+    function logMessage(message, type = 'system') {
+      const messageEl = document.createElement('div');
+      messageEl.className = `message ${type}`;
+      messageEl.textContent = message;
+      messageLog.appendChild(messageEl);
+      messageLog.scrollTop = messageLog.scrollHeight;
+    }
+    
+    // Tirar dados
+    function rollDice() {
+      return [Math.floor(Math.random() * 6) + 1, Math.floor(Math.random() * 6) + 1];
+    }
+    
+    // Mover jugador
+    function movePlayer(playerId, steps) {
+      const player = players[playerId];
+      let newPosition = player.position + steps;
+      
+      // Verificar si pasó por Salida
+      if (newPosition >= 40) {
+        newPosition -= 40;
+        passGo(playerId);
+      }
+      
+      player.position = newPosition;
+      updateTokens();
+      
+      // Verificar si cae en Ir a Cárcel
+      if (newPosition === 30) {
+        player.position = 10;
+        player.inJail = true;
+        player.turnsInJail = 0;
+        updateTokens();
+        logMessage(`${playerId === 'human' ? '¡Has sido enviado a la cárcel!' : 'IA fue enviada a la cárcel!'}`, playerId);
+      }
+      
+      return newPosition;
+    }
+    
+    // Pasar por Salida
+    function passGo(playerId) {
+      players[playerId].money += 200;
+      logMessage(`${playerId === 'human' ? '¡Recibiste $200 por pasar por SALIDA!' : 'IA recibió $200 por pasar por SALIDA!'}`, playerId);
+      updatePlayerInfo();
+    }
+    
+    // Comprar propiedad
+    function buyProperty(playerId, squareId) {
+      const player = players[playerId];
+      const square = squares.find(s => s.id === squareId);
+      
+      if (player.money >= square.price) {
+        player.money -= square.price;
+        square.owner = playerId;
+        player.properties.push(squareId);
+        logMessage(`${playerId === 'human' ? '¡Compraste' : 'IA compró'} ${square.name} por $${square.price}!`, playerId);
+        updatePlayerInfo();
+        return true;
+      } else {
+        logMessage(`${playerId === 'human' ? 'No tienes suficiente dinero para comprar' : 'IA no tiene suficiente dinero para comprar'} ${square.name}`, playerId);
+        return false;
+      }
+    }
+    
+    // Pagar alquiler
+    function payRent(playerId, squareId) {
+      const player = players[playerId];
+      const square = squares.find(s => s.id === squareId);
+      const owner = players[square.owner];
+      
+      let rent = square.rent;
+      
+      // Calcular alquiler para ferrocarriles
+      if (square.type === 'railroad') {
+        const railroads = owner.properties.filter(id => squares.find(s => s.id === id).type === 'railroad').length;
+        rent = 25 * Math.pow(2, railroads - 1);
+      }
+      
+      // Calcular alquiler para compañías
+      if (square.type === 'utility') {
+        const utilities = owner.properties.filter(id => squares.find(s => s.id === id).type === 'utility').length;
+        rent = utilities === 1 ? (dice1 + dice2) * 4 : (dice1 + dice2) * 10;
+      }
+      
+      if (player.money >= rent) {
+        player.money -= rent;
+        owner.money += rent;
+        logMessage(`${playerId === 'human' ? `Pagaste $${rent} de alquiler` : `IA pagó $${rent} de alquiler`} a ${square.owner === 'human' ? 'ti' : 'IA'} por ${square.name}`, playerId);
+        updatePlayerInfo();
+        return true;
+      } else {
+        // Jugador no puede pagar
+        const debt = rent - player.money;
+        logMessage(`${playerId === 'human' ? 'No puedes pagar el alquiler' : 'IA no puede pagar el alquiler'} de $${rent}. ¡${playerId === 'human' ? 'Perdiste' : 'Ganaste'}!`, 'system');
+        gameActive = false;
+        rollBtn.disabled = true;
+        return false;
+      }
+    }
+    
+    // Manejar casilla
+    function landOnSquare(playerId, squareId) {
+      const square = squares.find(s => s.id === squareId);
+      const player = players[playerId];
+      
+      logMessage(`${playerId === 'human' ? 'Caíste en' : 'IA cayó en'} ${square.name}`, playerId);
+      
+      // Casillas especiales
+      if (square.type === 'go') {
+        // Ya se maneja en movePlayer
+      } else if (square.type === 'tax') {
+        const taxAmount = squareId === 4 ? 200 : 100;
+        if (player.money >= taxAmount) {
+          player.money -= taxAmount;
+          logMessage(`${playerId === 'human' ? 'Pagaste' : 'IA pagó'} $${taxAmount} de impuestos`, playerId);
+          updatePlayerInfo();
+        } else {
+          logMessage(`${playerId === 'human' ? 'No puedes pagar los impuestos' : 'IA no puede pagar los impuestos'}. ¡${playerId === 'human' ? 'Perdiste' : 'Ganaste'}!`, 'system');
+          gameActive = false;
+          rollBtn.disabled = true;
+        }
+      } else if (square.type === 'chance' || square.type === 'community') {
+        // En una implementación completa, aquí irían cartas de suerte/comunidad
+        const cardMessages = [
+          "¡Recibes $100 de herencia!",
+          "¡Paga $50 por gastos médicos!",
+          "¡Avanza a la SALIDA!",
+          "¡Ve a la CÁRCEL!",
+          "¡Recibes $50 de intereses!",
+          "¡Paga $100 por multa de tráfico!"
+        ];
+        const randomMessage = cardMessages[Math.floor(Math.random() * cardMessages.length)];
+        logMessage(`${playerId === 'human' ? 'Sacaste:' : 'IA sacó:'} ${randomMessage}`, playerId);
+        
+        // Aplicar efectos básicos
+        if (randomMessage.includes("herencia") || randomMessage.includes("intereses")) {
+          player.money += 100;
+          updatePlayerInfo();
+        } else if (randomMessage.includes("gastos médicos") || randomMessage.includes("multa")) {
+          if (player.money >= 50) {
+            player.money -= 50;
+            updatePlayerInfo();
+          } else {
+            logMessage(`${playerId === 'human' ? 'No puedes pagar la multa' : 'IA no puede pagar la multa'}. ¡${playerId === 'human' ? 'Perdiste' : 'Ganaste'}!`, 'system');
+            gameActive = false;
+            rollBtn.disabled = true;
+          }
+        } else if (randomMessage.includes("SALIDA")) {
+          player.position = 0;
+          passGo(playerId);
+          updateTokens();
+        } else if (randomMessage.includes("CÁRCEL")) {
+          player.position = 10;
+          player.inJail = true;
+          player.turnsInJail = 0;
+          updateTokens();
+        }
+      } else if (square.type === 'jail') {
+        if (player.inJail) {
+          player.turnsInJail++;
+          if (player.turnsInJail >= 3) {
+            player.inJail = false;
+            player.turnsInJail = 0;
+            logMessage(`${playerId === 'human' ? '¡Saliste de la cárcel después de 3 turnos!' : 'IA salió de la cárcel después de 3 turnos!'}`, playerId);
+          } else {
+            logMessage(`${playerId === 'human' ? 'Sigues en la cárcel (turno' : 'IA sigue en la cárcel (turno'} ${player.turnsInJail}/3)`, playerId);
+          }
+        }
+      } else if (square.type === 'free-parking' || square.type === 'go-to-jail') {
+        // Ya se manejan en otras partes
+      } else if (square.owner === null) {
+        // Propiedad sin dueño
+        if (playerId === 'human') {
+          // Mostrar botones de decisión para el humano
+          decisionButtons.classList.remove('hidden');
+          rollBtn.disabled = true;
+        } else {
+          // IA decide comprar si tiene dinero
+          if (player.money >= square.price) {
+            buyProperty(playerId, squareId);
+          }
+        }
+      } else if (square.owner !== playerId) {
+        // Propiedad del oponente
+        payRent(playerId, squareId);
+      }
+    }
+    
+    // Turno del jugador humano
+    function humanTurn() {
+      if (!gameActive) return;
+      
+      [dice1, dice2] = rollDice();
+      die1.textContent = dice1;
+      die2.textContent = dice2;
+      
+      logMessage(`Tiraste ${dice1} y ${dice2} (total: ${dice1 + dice2})`, 'human');
+      
+      const newPosition = movePlayer('human', dice1 + dice2);
+      landOnSquare('human', newPosition);
+    }
+    
+    // Turno de la IA
+    function aiTurn() {
+      if (!gameActive) return;
+      
+      // Simular retraso para que el jugador vea las acciones
+      setTimeout(() => {
+        [dice1, dice2] = rollDice();
+        die1.textContent = dice1;
+        die2.textContent = dice2;
+        
+        logMessage(`IA tiró ${dice1} y ${dice2} (total: ${dice1 + dice2})`, 'ai');
+        
+        const newPosition = movePlayer('ai', dice1 + dice2);
+        landOnSquare('ai', newPosition);
+        
+        // Si la IA está en la cárcel, intenta salir
+        if (players.ai.inJail) {
+          players.ai.turnsInJail++;
+          if (players.ai.turnsInJail >= 3) {
+            players.ai.inJail = false;
+            players.ai.turnsInJail = 0;
+            logMessage('IA salió de la cárcel después de 3 turnos', 'ai');
+          }
+        }
+        
+        // Después del turno de la IA, volver al humano
+        if (gameActive) {
+          currentPlayer = 'human';
+          rollBtn.disabled = false;
+        }
+      }, 1800);
+    }
+    
+    // Eventos
+    rollBtn.addEventListener('click', () => {
+      if (currentPlayer === 'human' && gameActive) {
+        humanTurn();
+        currentPlayer = 'ai';
+      }
+    });
+    
+    buyBtn.addEventListener('click', () => {
+      const squareId = players.human.position;
+      buyProperty('human', squareId);
+      decisionButtons.classList.add('hidden');
+      rollBtn.disabled = false;
+      
+      // Turno de la IA
+      setTimeout(() => {
+        aiTurn();
+      }, 1000);
+    });
+    
+    passBtn.addEventListener('click', () => {
+      decisionButtons.classList.add('hidden');
+      rollBtn.disabled = false;
+      
+      // Turno de la IA
+      setTimeout(() => {
+        aiTurn();
+      }, 1000);
+    });
+    
+    // Inicializar el juego
+    initBoard();
+  </script>
+</body>
+</html>
